@@ -1,0 +1,42 @@
+from dataclasses import dataclass
+from typing import Any
+
+class BaseNode:
+    # Base class for all AST nodes
+    pass
+
+class ValueNode(BaseNode):
+    # Base class for nodes which dont contain child nodes
+    value: Any
+
+############################ VALUE NODES ###################################
+
+@dataclass
+class NumberNode(ValueNode):
+    value: float
+
+@dataclass
+class StrNode(ValueNode):
+    value: str
+
+@dataclass
+class VarNode(ValueNode):
+
+    name: str
+
+############################## BASE NODES ###############################
+
+@dataclass
+class BinOpNode(BaseNode):
+    left: Any
+    op: str
+    right: Any
+
+@dataclass
+class AssignNode(BaseNode):
+    name: str
+    value: Any
+
+@dataclass
+class PrintNode(BaseNode):
+    value: Any
