@@ -40,10 +40,17 @@ class Evaluator:
         if isinstance(node, nodes.BinOpNode):
             return self.eval_operation_node(node)
 
+        if isinstance(node, nodes.InputNode):
+            return input(node.value or "")
+
+        raise RuntimeError(f"Unsupported node in eval_node: {type(node).__name__}")
+
     def evaluate(self):
         for statement in self.ast:
             if isinstance(statement, nodes.PrintNode):
                 print(self.eval_node(statement.value))
+            if isinstance(statement, nodes.InputNode):
+                input(statement.value)
             if isinstance(statement, nodes.AssignNode):
                 self.env[statement.name] = self.eval_node(statement.value)
                 
@@ -55,7 +62,7 @@ if __name__ == '__main__':
     '    isequal = num1 == num2;' \
     '    print(isequal);'
 
-    a = 'num1 = 1000 * 10; print(num1);'
+    a = 'num1 = input("What\'s your name? "); print("Hello, " + num1 + "!")'
 
     lexed = lex(a)
     #print(f"Lexed:\n{lexed}\n")

@@ -40,3 +40,7 @@ class AssignNode(BaseNode):
 @dataclass
 class PrintNode(BaseNode):
     value: Any
+
+@dataclass
+class InputNode(BaseNode):
+    value: str # prompt

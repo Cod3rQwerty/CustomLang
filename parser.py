@@ -77,6 +77,17 @@ class Parser:
             self.expect("END_PAREN")
             return expr
 
+        if curr.token_type == "FUNCTION":
+            if curr.value == "input":
+                self.expect("FUNCTION")
+                self.expect("BEGIN_PAREN")
+                try:
+                    string = self.expect("STRING").value
+                except SyntaxError:
+                    string = ""
+                self.expect("END_PAREN")
+                return nodes.InputNode(string)
+
         if curr.token_type in ("NUMBER", "VARIABLE", "STRING"):
             tok = self.expect("NUMBER", "VARIABLE", "STRING")
             return self.parse_token(tok)
@@ -115,7 +126,7 @@ if __name__ == '__main__':
     '    isequal = num1 == num2;' \
     '    print(isequal);'
 
-    a = 'num1 = 2 + (5*10)'
+    a = 'num1 = 2 + (5*1); print(input())'
 
     lexed = lex(a)
 
