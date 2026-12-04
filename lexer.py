@@ -1,7 +1,7 @@
 import string
 
 class Token:
-    def __init__(self, token_type: str, value) -> None:
+    def __init__(self, token_type: str, value = None) -> None:
         self.token_type = token_type
         self.value = value
 
@@ -60,7 +60,7 @@ def lex(source: str) -> list[Token]:
 
         if char == ";":
             flush_read_chars()
-            lexed.append(Token("SEMICOLON", None))
+            lexed.append(Token("SEMICOLON"))
             continue
         
         if char == '"':
@@ -72,11 +72,11 @@ def lex(source: str) -> list[Token]:
 
             if previous_was_equals:
                 lexed.pop() # Remove added Token("ASSIGNMENT")
-                lexed.append(Token("IS_EQUAL", None))
+                lexed.append(Token("IS_EQUAL"))
                 previous_was_equals = False
             else:
                 previous_was_equals = True
-                lexed.append(Token("ASSIGNMENT", None))
+                lexed.append(Token("ASSIGNMENT"))
 
             continue
         else:
@@ -89,16 +89,16 @@ def lex(source: str) -> list[Token]:
                 lexed.pop() # Remove added Token("ASSIGNMENT")
 
                 if char == ">":
-                    lexed.append(Token("IS_EQ_OR_GREATER", None))
+                    lexed.append(Token("IS_EQ_OR_GREATER"))
                 if char == "<":
-                    lexed.append(Token("IS_EQ_OR_LESSER", None))
+                    lexed.append(Token("IS_EQ_OR_LESSER"))
 
                 previous_was_equals = False
             else:
                 if char == ">":
-                    lexed.append(Token("IS_GREATER", None))
+                    lexed.append(Token("IS_GREATER"))
                 if char == "<":
-                    lexed.append(Token("IS_LESSER", None))
+                    lexed.append(Token("IS_LESSER"))
 
             continue        
 
@@ -108,23 +108,23 @@ def lex(source: str) -> list[Token]:
 
             match char:
                 case "+":
-                    lexed.append(Token("PLUS", None))
+                    lexed.append(Token("PLUS"))
                 case "-":
-                    lexed.append(Token("SUBTRACT", None))
+                    lexed.append(Token("SUBTRACT"))
                 case "/":
-                    lexed.append(Token("DIVIDE", None))
+                    lexed.append(Token("DIVIDE"))
                 case "*":
-                    lexed.append(Token("MULTIPLY", None))   
+                    lexed.append(Token("MULTIPLY"))   
 
             continue
 
         if char == "(":
             flush_read_chars()
-            lexed.append(Token("BEGIN_PAREN", None))
+            lexed.append(Token("BEGIN_PAREN"))
             continue
         if char == ")":
             flush_read_chars()
-            lexed.append(Token("END_PAREN", None))
+            lexed.append(Token("END_PAREN"))
             continue
 
         read_chars += char
