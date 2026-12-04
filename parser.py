@@ -39,15 +39,49 @@ class Parser:
             raise ValueError(f"Token: {tok} unable to be parsed!")
 
     def parse_expr(self):
-        val1 = self.expect("NUMBER", "VARIABLE", "STRING")
-        if self.get_current().token_type == "SEMICOLON": # type: ignore
-            return self.parse_token(val1)
-        if self.get_current().token_type == "END_PAREN": # type: ignore
-            return self.parse_token(val1)
-        
-        op = self.expect("PLUS", "SUBTRACT", "DIVIDE", "MULTIPLY", "IS_EQUAL")
-        val2 = self.expect("NUMBER", "VARIABLE")
-        return nodes.BinOpNode(self.parse_token(val1), op.token_type, self.parse_token(val2))
+        return self.parse_equality()
+        # BIDMAS
+
+    def parse_equality(self):
+        expr = self.parse_add_subtract()
+        while (curr := self.get_current()) is not None and curr.token_type == "IS_EQUAL":
+            op = self.expect("IS_EQUAL")
+            right = self.parse_add_subtract()
+            expr = nodes.BinOpNode(expr, op.token_type, right)
+        return expr
+
+    def parse_add_subtract(self):
+        expr = self.parse_multiplty_divide()
+        while (curr := self.get_current()) is not None and curr.token_type in ("PLUS", "SUBTRACT"):
+            op = self.expect("PLUS", "SUBTRACT")
+            right = self.parse_multiplty_divide()
+            expr = nodes.BinOpNode(expr, op.token_type, right)
+        return expr
+
+    def parse_multiplty_divide(self):
+        expr = self.parse_primary()
+        while (curr := self.get_current()) is not None and curr.token_type in ("MULTIPLY", "DIVIDE"):
+            op = self.expect("MULTIPLY", "DIVIDE")
+            right = self.parse_primary()
+            expr = nodes.BinOpNode(expr, op.token_type, right)
+        return expr
+
+    def parse_primary(self):
+        curr = self.get_current()
+        if curr is None:
+            raise SyntaxError("Unexpected EOF in parsing, did you miss a semicolon?")
+
+        if curr.token_type == "BEGIN_PAREN":
+            self.expect("BEGIN_PAREN")
+            expr = self.parse_expr()
+            self.expect("END_PAREN")
+            return expr
+
+        if curr.token_type in ("NUMBER", "VARIABLE", "STRING"):
+            tok = self.expect("NUMBER", "VARIABLE", "STRING")
+            return self.parse_token(tok)
+
+        raise SyntaxError(f"Unexpected token in expression: {curr}")
 
     def parse_statement(self):
         # handle VAR = expr;
@@ -80,6 +114,8 @@ if __name__ == '__main__':
     '    num2 = "hi";' \
     '    isequal = num1 == num2;' \
     '    print(isequal);'
+
+    a = 'num1 = 2 + (5*10)'
 
     lexed = lex(a)
 
