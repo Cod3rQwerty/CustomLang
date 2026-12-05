@@ -34,7 +34,7 @@ class BinOpNode(BaseNode):
 
 @dataclass
 class AssignNode(BaseNode):
-    # used for assigning variables, not functions!
+    """used for assigning variables, not functions!"""
     name: str
     value: Any
 
