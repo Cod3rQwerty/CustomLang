@@ -1,4 +1,5 @@
 import string
+from typing import Any
 
 class Token:
     def __init__(self, token_type: str, value: Any = None) -> None:
