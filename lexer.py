@@ -114,7 +114,7 @@ def lex(source: str) -> list[Token]:
             continue        
 
 
-        if char in ["+", "-", "/", "*", "^"]:
+        if char in ["+", "-", "/", "*", "^", "%"]:
             flush_read_chars()
 
             match char:
