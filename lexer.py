@@ -1,7 +1,7 @@
 import string
 
 class Token:
-    def __init__(self, token_type: str, value = None) -> None:
+    def __init__(self, token_type: str, value: Any = None) -> None:
         self.token_type = token_type
         self.value = value
 
