@@ -30,6 +30,13 @@ def lex(source: str) -> list[Token]:
         if chars == "input":
             return Token("FUNCTION", "input")
         
+        if chars == "if":
+            return Token("IF")
+        if chars == "elif":
+            return Token("ELIF")
+        if chars == "else":
+            return Token("ELSE")
+        
         return Token("VARIABLE", chars)
 
     def flush_read_chars() -> None:
@@ -128,6 +135,15 @@ def lex(source: str) -> list[Token]:
             lexed.append(Token("END_PAREN"))
             continue
 
+        if char == "{":
+            flush_read_chars()
+            lexed.append(Token("BEGIN_CPAREN"))
+            continue
+        if char == "}":
+            flush_read_chars()
+            lexed.append(Token("END_CPAREN"))
+            continue
+        
         read_chars += char
 
     flush_read_chars()
@@ -135,11 +151,14 @@ def lex(source: str) -> list[Token]:
     return lexed
 
 if __name__ == '__main__':
-    a = 'num1 = 1 * 2.0;' \
-    '    num2 = 1 + 1;' \
-    '    isequal = num1 == num2;' \
-    '    print(isequal);'
+    a = 'num1 = input();' \
+    '    if (num1 == "hi") {' \
+    '       print("hi");' \
+    '    }' \
+    '    else {' \
+    '       print("not hi");' \
+    '    }'
 
     lexed = lex(a)
 
- 
+    print(lexed)

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Optional
 
 import nodes
 from parser import Parser
@@ -45,24 +45,42 @@ class Evaluator:
 
         raise RuntimeError(f"Unsupported node in eval_node: {type(node).__name__}")
 
-    def evaluate(self):
-        for statement in self.ast:
+    def is_truthy(self, object: Any):
+        if object:
+            return True
+        # could add more here in future
+        return False
+
+    def evaluate(self, ast: Optional[list[nodes.BaseNode]] = None):
+        for statement in self.ast if not ast else ast:
             if isinstance(statement, nodes.PrintNode):
                 print(self.eval_node(statement.value))
             if isinstance(statement, nodes.InputNode):
                 input(statement.value)
+
             if isinstance(statement, nodes.AssignNode):
                 self.env[statement.name] = self.eval_node(statement.value)
+            if isinstance(statement, nodes.IfNode):
+                for case in statement.cases:
+                    # case[0] = condition, case[1] = body
+                    if self.is_truthy(self.eval_node(case[0])):
+                        self.evaluate(case[1])
+                        break
+                else:
+                    if statement.else_body:
+                        self.evaluate(statement.else_body)
                 
 
 
 if __name__ == '__main__':
-    a = 'num1 = 1 * 2.0;' \
-    '    num2 = "hi";' \
-    '    isequal = num1 == num2;' \
-    '    print(isequal);'
+    a = 'num1 = input("Input hi or not: ");' \
+    '    if (num1 == "hi") {' \
+    '       print("hi");' \
+    '    }' \
+    '    else {' \
+    '       print("not hi");' \
+    '    };'
 
-    a = 'num1 = input("What\'s your name? "); print("Hello, " + num1 + "!")'
 
     lexed = lex(a)
     #print(f"Lexed:\n{lexed}\n")

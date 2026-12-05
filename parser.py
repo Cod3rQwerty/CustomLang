@@ -106,6 +106,45 @@ class Parser:
             value = self.parse_expr()
             self.expect("SEMICOLON")
             return nodes.AssignNode(name, value)
+        
+        if curr.token_type == "IF":
+            self.expect("IF")
+            self.expect("BEGIN_PAREN")
+            cond = self.parse_expr()
+            self.expect("END_PAREN")
+            self.expect("BEGIN_CPAREN")
+            body = self.parse_till_token_type("END_CPAREN")
+            
+            self.expect("END_CPAREN")
+
+            cond_body_pairs: list[tuple[nodes.BaseNode, list[nodes.BaseNode]]] = [(cond, body)]
+            else_body = None
+
+            next = self.get_current()
+            while next and next.token_type != "SEMICOLON":
+                next = self.expect("SEMICOLON", "ELIF", "ELSE")
+
+                if next.token_type == "ELIF":
+                    self.expect("BEGIN_PAREN")
+                    cond = self.parse_expr()
+                    self.expect("END_PAREN")
+                    self.expect("BEGIN_CPAREN")
+                    body = self.parse_till_token_type("END_CPAREN")
+                    self.expect("END_CPAREN")
+                    cond_body_pairs.append((cond, body))
+
+                if next.token_type == "ELSE":
+                    self.expect("BEGIN_CPAREN")
+                    else_body = self.parse_till_token_type("END_CPAREN")
+                    self.expect("END_CPAREN")
+                    try:
+                        self.expect("SEMICOLON")
+                    except SyntaxError:
+                        pass
+                    break
+
+            return nodes.IfNode(cases=cond_body_pairs, else_body=else_body)
+
         if curr.token_type == "FUNCTION" and curr.value == "print":
             self.expect("FUNCTION")
             self.expect("BEGIN_PAREN")
@@ -114,6 +153,12 @@ class Parser:
             self.expect("SEMICOLON")
             return nodes.PrintNode(content)
 
+    def parse_till_token_type(self, *token_types):
+        statements = []
+        while (curr := self.get_current()) is not None and curr.token_type not in token_types:
+            statements.append(self.parse_statement())
+        return statements
+
     def parse(self) -> list[Any]:
         statements = []
         while self.get_current() is not None:
@@ -121,12 +166,15 @@ class Parser:
         return statements
 
 if __name__ == '__main__':
-    a = 'num1 = 1 * 2.0;' \
-    '    num2 = "hi";' \
-    '    isequal = num1 == num2;' \
-    '    print(isequal);'
+    a = 'num1 = input();' \
+    '    if (num1 == "hi") {' \
+    '       print("hi");' \
+    '    }' \
+    '    else {' \
+    '       print("not hi");' \
+    '    };'
 
-    a = 'num1 = 2 + (5*1); print(input())'
+    #a = 'num1 = 2 + (5*1); print(input())'
 
     lexed = lex(a)
 

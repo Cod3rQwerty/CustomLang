@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Optional
 
 class BaseNode:
     # Base class for all AST nodes
@@ -44,4 +44,12 @@ class PrintNode(BaseNode):
 
 @dataclass
 class InputNode(BaseNode):
-    value: str # prompt
+    value: str
+    """Prompt"""
+
+@dataclass
+class IfNode(BaseNode):
+    cases: list[tuple[BaseNode, list[BaseNode]]]
+    """list of (condition, body) tupples"""
+    else_body: Optional[list[BaseNode]] = None
+    """nodess for else branch"""
