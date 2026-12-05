@@ -53,3 +53,8 @@ class IfNode(BaseNode):
     """list of (condition, body) tupples"""
     else_body: Optional[list[BaseNode]] = None
     """nodess for else branch"""
+
+@dataclass
+class WhileLoopNode(BaseNode):
+    condition: BaseNode
+    body: list[BaseNode]

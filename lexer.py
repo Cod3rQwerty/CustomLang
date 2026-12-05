@@ -36,6 +36,9 @@ def lex(source: str) -> list[Token]:
             return Token("ELIF")
         if chars == "else":
             return Token("ELSE")
+
+        if chars == "while":
+            return Token("WHILE")
         
         return Token("VARIABLE", chars)
 
@@ -155,13 +158,8 @@ def lex(source: str) -> list[Token]:
     return lexed
 
 if __name__ == '__main__':
-    a = 'num1 = input();' \
-    '    if (num1 == "hi") {' \
-    '       print("hi");' \
-    '    }' \
-    '    else {' \
-    '       print("not hi");' \
-    '    }'
+    a = 'num = 1' \
+    'num'
 
     lexed = lex(a)
 

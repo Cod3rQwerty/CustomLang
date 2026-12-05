@@ -128,9 +128,9 @@ class Parser:
             self.expect("BEGIN_PAREN")
             cond = self.parse_expr()
             self.expect("END_PAREN")
+
             self.expect("BEGIN_CPAREN")
             body = self.parse_till_token_type("END_CPAREN")
-            
             self.expect("END_CPAREN")
 
             cond_body_pairs: list[tuple[nodes.BaseNode, list[nodes.BaseNode]]] = [(cond, body)]
@@ -160,6 +160,19 @@ class Parser:
                     break
 
             return nodes.IfNode(cases=cond_body_pairs, else_body=else_body)
+
+        if curr.token_type == "WHILE":
+            self.expect("WHILE")
+
+            self.expect("BEGIN_PAREN")
+            cond = self.parse_expr()
+            self.expect("END_PAREN")
+
+            self.expect("BEGIN_CPAREN")
+            body = self.parse_till_token_type("END_CPAREN")            
+            self.expect("END_CPAREN")
+
+            return nodes.WhileLoopNode(cond, body)
 
         if curr.token_type == "FUNCTION" and curr.value == "print":
             self.expect("FUNCTION")

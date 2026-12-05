@@ -75,6 +75,9 @@ class Evaluator:
                 else:
                     if statement.else_body:
                         self.evaluate(statement.else_body)
+            if isinstance(statement, nodes.WhileLoopNode):
+                while self.is_truthy(self.eval_node(statement.condition)):
+                    self.evaluate(statement.body)
                 
 
 
@@ -86,6 +89,19 @@ if __name__ == '__main__':
     '    else {' \
     '       print("not hi");' \
     '    };'
+
+    a = 'num = 1;' \
+    'should_add = 1 == 2;' \
+    'while (num == 1) {' \
+    '   print(num);' \
+    '   print(should_add);' \
+    '   if (should_add == (1 == 1)) {' \
+    '       num = num + 1;' \
+    '   }' \
+    '   else {' \
+    '   should_add = 1 == 1;' \
+    '   }' \
+    '}'
 
 
     lexed = lex(a)

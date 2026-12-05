@@ -24,3 +24,7 @@ ELSE {
 WHILE (CONDITION) {
 
 }
+
+### Count-Based
+
+for var in iter

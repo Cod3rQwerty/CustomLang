@@ -28,4 +28,13 @@ def pick_file():
 
     return file_path
 
-get_script_from_file(pick_file(), True)
+# get_script_from_file(pick_file(), True)
+
+if __name__ == "__main__":
+    a = ""
+    s = ""
+    while a != ":q":
+        s += a
+        a = input()
+
+    run_script(s)
