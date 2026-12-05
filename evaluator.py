@@ -19,18 +19,24 @@ class Evaluator:
                 raise SyntaxError(f"Variable {node.name} not assigned!")
 
     def eval_operation_node(self, node: nodes.BinOpNode):
-        # ("PLUS", "SUBTRACT", "DIVIDE", "MULTIPLY", "IS_EQUAL")
+        # ("PLUS", "SUBTRACT", "DIVIDE", "MULTIPLY", "IS_EQUAL", etc)
         match node.op:
             case "PLUS":
-                return self.eval_node(node.left) + self.eval_node(node.right) # type: ignore
+                return self.eval_node(node.left) + self.eval_node(node.right)
             case "SUBTRACT":
-                return self.eval_node(node.left) - self.eval_node(node.right) # type: ignore
+                return self.eval_node(node.left) - self.eval_node(node.right)
             case "DIVIDE":
-                return self.eval_node(node.left) / self.eval_node(node.right) # type: ignore
+                return self.eval_node(node.left) / self.eval_node(node.right)
             case "MULTIPLY":
-                return self.eval_node(node.left) * self.eval_node(node.right) # type: ignore
+                return self.eval_node(node.left) * self.eval_node(node.right)
             case "IS_EQUAL":
                 return self.eval_node(node.left) == self.eval_node(node.right)
+            case "MOD":
+                return self.eval_node(node.left) % self.eval_node(node.right)
+            case "POWER":
+                return self.eval_node(node.left) ** self.eval_node(node.right)
+            case _:
+                raise NotImplementedError(f"Unimplemented BinOpNode operation: {node.op}")
             
 
     def eval_node(self, node: nodes.BaseNode):

@@ -111,7 +111,7 @@ def lex(source: str) -> list[Token]:
             continue        
 
 
-        if char in ["+", "-", "/", "*"]:
+        if char in ["+", "-", "/", "*", "^"]:
             flush_read_chars()
 
             match char:
@@ -122,7 +122,11 @@ def lex(source: str) -> list[Token]:
                 case "/":
                     lexed.append(Token("DIVIDE"))
                 case "*":
-                    lexed.append(Token("MULTIPLY"))   
+                    lexed.append(Token("MULTIPLY"))
+                case "^":
+                    lexed.append(Token("POWER"))
+                case "%":
+                    lexed.append(Token("MOD")) 
 
             continue
 

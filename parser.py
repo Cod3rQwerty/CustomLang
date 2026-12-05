@@ -43,9 +43,17 @@ class Parser:
         # BIDMAS
 
     def parse_equality(self):
-        expr = self.parse_add_subtract()
+        expr = self.parse_modulo()
         while (curr := self.get_current()) is not None and curr.token_type == "IS_EQUAL":
             op = self.expect("IS_EQUAL")
+            right = self.parse_add_subtract()
+            expr = nodes.BinOpNode(expr, op.token_type, right)
+        return expr
+
+    def parse_modulo(self):
+        expr = self.parse_add_subtract()
+        while (curr := self.get_current()) is not None and curr.token_type == "MOD":
+            op = self.expect("MOD")
             right = self.parse_add_subtract()
             expr = nodes.BinOpNode(expr, op.token_type, right)
         return expr
@@ -59,13 +67,21 @@ class Parser:
         return expr
 
     def parse_multiplty_divide(self):
-        expr = self.parse_primary()
+        expr = self.parse_power()
         while (curr := self.get_current()) is not None and curr.token_type in ("MULTIPLY", "DIVIDE"):
             op = self.expect("MULTIPLY", "DIVIDE")
             right = self.parse_primary()
             expr = nodes.BinOpNode(expr, op.token_type, right)
         return expr
 
+    def parse_power(self):
+        expr = self.parse_primary()
+        while (curr := self.get_current()) is not None and curr.token_type == "POWER":
+            op = self.expect("POWER")
+            right = self.parse_primary()
+            expr = nodes.BinOpNode(expr, op.token_type, right)
+        return expr
+        
     def parse_primary(self):
         curr = self.get_current()
         if curr is None:
