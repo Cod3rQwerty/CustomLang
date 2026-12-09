@@ -29,12 +29,22 @@ class Evaluator:
                 return self.eval_node(node.left) / self.eval_node(node.right)
             case "MULTIPLY":
                 return self.eval_node(node.left) * self.eval_node(node.right)
-            case "IS_EQUAL":
-                return self.eval_node(node.left) == self.eval_node(node.right)
             case "MOD":
                 return self.eval_node(node.left) % self.eval_node(node.right)
             case "POWER":
                 return self.eval_node(node.left) ** self.eval_node(node.right)
+            case "IS_EQUAL":
+                return self.eval_node(node.left) == self.eval_node(node.right)
+            case "IS_NOT_EQUAL":
+                return self.eval_node(node.left) != self.eval_node(node.right)
+            case "LESS_THAN":
+                return self.eval_node(node.left) < self.eval_node(node.right)
+            case "GREATER_THAN":
+                return self.eval_node(node.left) > self.eval_node(node.right)
+            case "LESS_THAN_OR_EQUAL":
+                return self.eval_node(node.left) <= self.eval_node(node.right)
+            case "GREATER_THAN_OR_EQUAL":
+                return self.eval_node(node.left) >= self.eval_node(node.right)
             case _:
                 raise NotImplementedError(f"Unimplemented BinOpNode operation: {node.op}")
             
@@ -102,6 +112,14 @@ if __name__ == '__main__':
     '   should_add = 1 == 1;' \
     '   }' \
     '}'
+
+    a = '' \
+    'var = input("inp:");' \
+    'while (var != "hello") {' \
+    '   var = input("inp:");' \
+    '}' \
+    '' \
+    ''
 
 
     lexed = lex(a)

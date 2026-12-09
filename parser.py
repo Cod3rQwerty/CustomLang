@@ -39,13 +39,18 @@ class Parser:
             raise ValueError(f"Token: {tok} unable to be parsed!")
 
     def parse_expr(self):
-        return self.parse_equality()
+        return self.parse_comparatives()
         # BIDMAS
 
-    def parse_equality(self):
+    def parse_comparatives(self):
+        comps = ["IS_EQUAL", "IS_NOT_EQUAL",
+                                    "GREATER_THAN_OR_EQUAL",
+                                      "LESS_THAN_OR_EQUAL",
+                                    "LESS_THAN", "GREATER_THAN"]
         expr = self.parse_modulo()
-        while (curr := self.get_current()) is not None and curr.token_type == "IS_EQUAL":
-            op = self.expect("IS_EQUAL")
+        while ((curr := self.get_current()) is not None and
+                curr.token_type in comps):
+            op = self.expect(*comps)
             right = self.parse_add_subtract()
             expr = nodes.BinOpNode(expr, op.token_type, right)
         return expr

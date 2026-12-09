@@ -39,6 +39,16 @@ def lex(source: str) -> list[Token]:
 
         if chars == "while":
             return Token("WHILE")
+
+        if chars == "=": return Token("ASSIGNMENT")
+
+        if chars == "==": return Token("IS_EQUAL")
+        if chars == "!=": return Token("IS_NOT_EQUAL")
+        if chars == ">=": return Token("GREATER_THAN_OR_EQUAL")
+        if chars == "<=": return Token("LESS_THAN_OR_EQUAL")
+        if chars == "<": return Token("LESS_THAN")
+        if chars == ">": return Token("GREATER_THAN")
+        
         
         return Token("VARIABLE", chars)
 
@@ -51,10 +61,10 @@ def lex(source: str) -> list[Token]:
     lexed: list[Token] = []
 
     in_string = False
-    previous_was_equals = False
+    in_comment = False
     read_chars = ""
 
-    for char in source.strip(" "):
+    for idx, char in enumerate(source.strip(" ")):
         if in_string:
             if char == '"':
                 in_string = False
@@ -63,6 +73,10 @@ def lex(source: str) -> list[Token]:
             else:
                 read_chars += char
 
+            continue
+        if in_comment:
+            if char == "#":
+                in_comment = False
             continue
 
         if char in string.whitespace:
@@ -76,43 +90,12 @@ def lex(source: str) -> list[Token]:
         
         if char == '"':
             in_string = True
-            continue
-        
-        if char == "=":
+            continue  
+
+        if char == "#":
             flush_read_chars()
-
-            if previous_was_equals:
-                lexed.pop() # Remove added Token("ASSIGNMENT")
-                lexed.append(Token("IS_EQUAL"))
-                previous_was_equals = False
-            else:
-                previous_was_equals = True
-                lexed.append(Token("ASSIGNMENT"))
-
+            in_comment = True
             continue
-        else:
-            previous_was_equals = False
-
-        if char in [">", "<"]:
-            flush_read_chars()
-
-            if previous_was_equals:
-                lexed.pop() # Remove added Token("ASSIGNMENT")
-
-                if char == ">":
-                    lexed.append(Token("IS_EQ_OR_GREATER"))
-                if char == "<":
-                    lexed.append(Token("IS_EQ_OR_LESSER"))
-
-                previous_was_equals = False
-            else:
-                if char == ">":
-                    lexed.append(Token("IS_GREATER"))
-                if char == "<":
-                    lexed.append(Token("IS_LESSER"))
-
-            continue        
-
 
         if char in ["+", "-", "/", "*", "^", "%"]:
             flush_read_chars()
@@ -158,8 +141,14 @@ def lex(source: str) -> list[Token]:
     return lexed
 
 if __name__ == '__main__':
-    a = 'num = 1' \
-    'num'
+    a = 'num = 1;' \
+    'num == 1;' \
+    'num != 1;' \
+    'num >= 1;' \
+    'num <= 1;' \
+    'num > 1;' \
+    'num < 1;' \
+    ''
 
     lexed = lex(a)
 
