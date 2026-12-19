@@ -7,7 +7,7 @@ from lexer import lex
 class Evaluator:
     def __init__(self, ast: list[nodes.BaseNode]) -> None:
         self.ast: list[nodes.BaseNode] = ast
-        self.env: dict = {"__version__": "1.0.0"}
+        self.env: dict = {"__version__": "1.0.0", "True": True, "False": False}
 
     def eval_valnode(self, node: nodes.ValueNode):
         if not isinstance(node, nodes.VarNode):
