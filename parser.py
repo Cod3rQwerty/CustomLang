@@ -187,6 +187,8 @@ class Parser:
             self.expect("SEMICOLON")
             return nodes.PrintNode(content)
 
+        raise NotImplementedError(f"Token type {curr.token_type} unimplemented at start of statement")
+
     def parse_till_token_type(self, *token_types):
         statements = []
         while (curr := self.get_current()) is not None and curr.token_type not in token_types:
