@@ -23,12 +23,6 @@ def lex(source: str) -> list[Token]:
             return Token("NUMBER", value)
         except ValueError:
             pass
-
-        if chars == "print":
-            return Token("FUNCTION", "print")
-
-        if chars == "input":
-            return Token("FUNCTION", "input")
         
         if chars == "if":
             return Token("IF")
@@ -39,6 +33,12 @@ def lex(source: str) -> list[Token]:
 
         if chars == "while":
             return Token("WHILE")
+
+        if chars == "def":
+            return Token("DEF")
+
+        if chars == "return":
+            return Token("RETURN")
 
         if chars == "=": return Token("ASSIGNMENT")
 
@@ -123,6 +123,8 @@ def lex(source: str) -> list[Token]:
 
         if char == "(":
             flush_read_chars()
+            if lexed[-1].token_type == "VARIABLE":
+                lexed[-1].token_type = "FUNCTION"
             lexed.append(Token("BEGIN_PAREN"))
             continue
         if char == ")":
@@ -154,6 +156,14 @@ if __name__ == '__main__':
     'num > 1;' \
     'num < 1;' \
     ''
+
+    a = 'def func(a, b) {' \
+    'print(a);' \
+    'print(b);' \
+    '' \
+    'return a + b;' \
+    '};' \
+    'if (inf) {func(2, 5);};'
 
     lexed = lex(a)
 
