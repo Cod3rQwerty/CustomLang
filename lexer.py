@@ -87,6 +87,11 @@ def lex(source: str) -> list[Token]:
             flush_read_chars()
             lexed.append(Token("SEMICOLON"))
             continue
+
+        if char == ",":
+            flush_read_chars()
+            lexed.append(Token("COMMA"))
+            continue
         
         if char == '"':
             in_string = True
