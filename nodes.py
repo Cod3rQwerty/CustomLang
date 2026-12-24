@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -58,3 +60,30 @@ class IfNode(BaseNode):
 class WhileLoopNode(BaseNode):
     condition: BaseNode
     body: list[BaseNode]
+
+##### FUNCTIONS ##########
+
+@dataclass
+class ArgNode(BaseNode):
+    name: str
+    value: list[BaseNode]
+
+@dataclass
+class FunctionCallNode(BaseNode):
+    func: FunctionDefNode 
+    args: list[ArgNode]
+
+@dataclass
+class ParamNode(BaseNode):
+    name: str
+    default: BaseNode
+
+@dataclass
+class FunctionDefNode(BaseNode):
+    name: str
+    params: list[str]
+    content: list[BaseNode]
+
+@dataclass
+class ReturnNode(BaseNode):
+    value: BaseNode
