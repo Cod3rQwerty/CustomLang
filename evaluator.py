@@ -1,8 +1,6 @@
 from typing import Any, Optional
 
 import nodes
-from parser import Parser
-from lexer import lex
 
 class Evaluator:
     def __init__(self, ast: list[nodes.BaseNode]) -> None:
@@ -115,6 +113,9 @@ class Evaluator:
 
 
 if __name__ == '__main__':
+    from parser import Parser
+    from lexer import lex
+
     a = 'num1 = input("Input hi or not: ");' \
     '    if (num1 == "hi") {' \
     '       print("hi");' \
