@@ -109,11 +109,33 @@ class Parser:
                 self.expect("END_PAREN")
                 return nodes.InputNode(string)
 
+            return self.parse_function_call()
+
         if curr.token_type in ("NUMBER", "VARIABLE", "STRING"):
             tok = self.expect("NUMBER", "VARIABLE", "STRING")
             return self.parse_token(tok)
 
         raise SyntaxError(f"Unexpected token in expression: {curr}")
+
+    def parse_function_call(self):
+        func_name = self.expect("FUNCTION").value
+        self.expect("BEGIN_PAREN")
+
+        args = []
+
+        while True:
+            if (c := self.get_current()) is not None and c.token_type == "END_PAREN":
+                break
+            elif c is None:
+                raise SyntaxError("Unexpected EOF")
+            elif c.token_type == "COMMA":
+                self.expect("COMMA")
+
+            arg = self.parse_expr()
+            args.append(nodes.ArgNode(arg))
+
+        self.expect("END_PAREN")
+        return nodes.FunctionCallNode(func_name, args)
 
     def parse_statement(self):
         # handle VAR = expr;
@@ -127,6 +149,44 @@ class Parser:
             value = self.parse_expr()
             self.expect("SEMICOLON")
             return nodes.AssignNode(name, value)
+
+        if curr.token_type == "FUNCTION":
+            call_node = self.parse_function_call()
+            self.expect("SEMICOLON")
+            return call_node
+
+        if curr.token_type == "DEF":
+            self.expect("DEF")
+            func_name = self.expect("FUNCTION").value
+            self.expect("BEGIN_PAREN")
+
+            params = []
+
+            while True:
+                if (c := self.get_current()) is not None and c.token_type == "END_PAREN":
+                    break
+                elif c is None:
+                    raise SyntaxError("Unexpected EOF")
+                elif c.token_type == "COMMA":
+                    self.expect("COMMA")
+
+                param_name = self.expect("VARIABLE").value
+                params.append(nodes.ParamNode(param_name))
+
+            self.expect("END_PAREN")
+            self.expect("BEGIN_CPAREN")
+            content = self.parse_till_token_type("END_CPAREN")
+            self.expect("END_CPAREN")
+            self.expect("SEMICOLON")
+
+            return nodes.FunctionDefNode(func_name, params, content)
+
+        if curr.token_type == "RETURN":
+            self.expect("RETURN")
+            return_content = nodes.ReturnNode(self.parse_expr())
+            self.expect("SEMICOLON")
+            return return_content
+
         
         if curr.token_type == "IF":
             self.expect("IF")
@@ -202,13 +262,14 @@ class Parser:
         return statements
 
 if __name__ == '__main__':
-    a = 'num1 = input();' \
-    '    if (num1 == "hi") {' \
-    '       print("hi");' \
-    '    }' \
-    '    else {' \
-    '       print("not hi");' \
-    '    };'
+    a = 'def func(a, b) {' \
+    '   print(a);' \
+    '   print(b);' \
+    '   return a + b;' \
+    '};' \
+    'func(1, 1 + 1);' \
+    'print(func(2, 1));' \
+    ''
 
     #a = 'num1 = 2 + (5*1); print(input())'
 

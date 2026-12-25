@@ -8,6 +8,7 @@ class Evaluator:
     def __init__(self, ast: list[nodes.BaseNode]) -> None:
         self.ast: list[nodes.BaseNode] = ast
         self.env: dict = {"__version__": "1.0.0", "True": True, "False": False}
+        self.functions: dict[str, nodes.FunctionDefNode] = {}
 
     def eval_valnode(self, node: nodes.ValueNode):
         if not isinstance(node, nodes.VarNode):
@@ -18,11 +19,21 @@ class Evaluator:
             except KeyError:
                 raise SyntaxError(f"Variable {node.name} not assigned!")
 
+    def eval_func_node(self, node: nodes.FunctionCallNode):
+        name = node.name
+        func_def = self.functions[name]
+        args = node.args
+
+        for i, arg in enumerate(args):
+            self.env[arg.name if arg.name else func_def.params[i].name] = self.eval_node(arg.value) #type: ignore
+
+        return self.evaluate(func_def.content)
+
     def eval_operation_node(self, node: nodes.BinOpNode):
         # ("PLUS", "SUBTRACT", "DIVIDE", "MULTIPLY", "IS_EQUAL", etc)
         match node.op:
             case "PLUS":
-                return self.eval_node(node.left) + self.eval_node(node.right)
+                return self.eval_node(node.left) + self.eval_node(node.right) #type: ignore
             case "SUBTRACT":
                 return self.eval_node(node.left) - self.eval_node(node.right)
             case "DIVIDE":
@@ -56,6 +67,9 @@ class Evaluator:
         if isinstance(node, nodes.BinOpNode):
             return self.eval_operation_node(node)
 
+        if isinstance(node, nodes.FunctionCallNode):
+            return self.eval_func_node(node)
+
         if isinstance(node, nodes.InputNode):
             return input(node.value or "")
 
@@ -67,12 +81,16 @@ class Evaluator:
         # could add more here in future
         return False
 
-    def evaluate(self, ast: Optional[list[nodes.BaseNode]] = None):
+    def evaluate(self, ast: Optional[list[nodes.BaseNode]] = None, return_return_if_return: bool = True):
         for statement in self.ast if not ast else ast:
-            if isinstance(statement, nodes.PrintNode):
-                print(self.eval_node(statement.value))
             if isinstance(statement, nodes.InputNode):
                 input(statement.value)
+
+            if isinstance(statement, nodes.FunctionCallNode) and statement.name == "print":
+                print(self.eval_node(statement.args[0].value))
+
+            elif isinstance(statement, nodes.FunctionCallNode):
+                self.eval_func_node(statement)
 
             if isinstance(statement, nodes.AssignNode):
                 self.env[statement.name] = self.eval_node(statement.value)
@@ -88,7 +106,12 @@ class Evaluator:
             if isinstance(statement, nodes.WhileLoopNode):
                 while self.is_truthy(self.eval_node(statement.condition)):
                     self.evaluate(statement.body)
-                
+
+            if isinstance(statement, nodes.FunctionDefNode):
+                self.functions[statement.name] = statement
+
+            if isinstance(statement, nodes.ReturnNode) and return_return_if_return:
+                return self.eval_node(statement.value)
 
 
 if __name__ == '__main__':
@@ -121,6 +144,14 @@ if __name__ == '__main__':
     '' \
     ''
 
+    a = 'def func(a, b) {' \
+        '   print(a);' \
+        '   print(b);' \
+        '   if (b != 0) {return func(a, b - 1);} else {return a + b;}' \
+        '};' \
+        'print(func(1, 3 + 2));' \
+        ''
+
 
     lexed = lex(a)
     #print(f"Lexed:\n{lexed}\n")
@@ -131,3 +162,4 @@ if __name__ == '__main__':
     e = Evaluator(parsed)
     print("Evaluated")
     e.evaluate()
+    #print(e.env)

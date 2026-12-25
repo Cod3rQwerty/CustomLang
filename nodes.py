@@ -65,18 +65,18 @@ class WhileLoopNode(BaseNode):
 
 @dataclass
 class ArgNode(BaseNode):
-    name: str
-    value: list[BaseNode]
-
+    value: BaseNode
+    name: Optional[str] = None
+    
 @dataclass
 class FunctionCallNode(BaseNode):
-    func: FunctionDefNode 
+    name: str 
     args: list[ArgNode]
 
 @dataclass
 class ParamNode(BaseNode):
     name: str
-    default: BaseNode
+    default: Optional[BaseNode] = None
 
 @dataclass
 class FunctionDefNode(BaseNode):
