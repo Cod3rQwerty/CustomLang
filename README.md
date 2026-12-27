@@ -7,4 +7,4 @@ For language docs check out [docs/docs.md](https://github.com/Cod3rQwerty/Custom
 For example scripts check out [examples/](https://github.com/Cod3rQwerty/CustomLang/blob/main/examples/)
 
 ## How to Run
-To run, simply run the CustomLang.exe binary. It should open a CLI, where you can either pick a file or type a script into the CLI.
+To run, simply run the CustomLang.exe binary in the releases. It should open a CLI, where you can either pick a file or type a script into the CLI.
