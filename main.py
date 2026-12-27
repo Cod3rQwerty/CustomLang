@@ -28,13 +28,26 @@ def pick_file():
 
     return file_path
 
-# get_script_from_file(pick_file(), True)
-
 if __name__ == "__main__":
-    a = ""
-    s = ""
-    while a != ":q":
-        s += a
-        a = input()
+    while True:
+        c = int(input("Would you like to exit (0) pick a file (1) or code in the terminal (2) ?: "))
 
-    run_script(s)
+        if c == 0:
+            print("Exiting")
+            break
+        elif c == 1:
+            c = input("Please type path of script (type nothing for file picker): ")
+            if c:
+                get_script_from_file(c, run = True)
+            else:
+                get_script_from_file(pick_file(), run = True)
+        elif c == 2:
+            a = ""
+            s = ""
+            while a != ":q":
+                s += a
+                a = input()
+
+            run_script(s)
+        else:
+            print("Please type 0, 1 or 2")
