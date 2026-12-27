@@ -1,8 +1,3 @@
-
-
-## How to Run
-To run, simply run the CustomLang.exe binary in the releases. It should open a CLI, where you can either pick a file or type a script into the CLI.
-
 # CustomLang
 
 A simple programming language I made for fun using Python. Features variables, loops, conditionals, functions, etc
