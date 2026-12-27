@@ -236,6 +236,7 @@ class Parser:
             self.expect("BEGIN_CPAREN")
             body = self.parse_till_token_type("END_CPAREN")            
             self.expect("END_CPAREN")
+            self.expect("SEMICOLON")
 
             return nodes.WhileLoopNode(cond, body)
 
