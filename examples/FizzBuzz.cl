@@ -1,7 +1,7 @@
 # An example of a FizzBuzz program made with CustomLang #
 
 def FizzBuzz(max) {
-    i = 0;
+    i = 1;
     while (i <= max) {
         if (i % 15 == 0) {
             print("FizzBuzz");
