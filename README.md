@@ -2,6 +2,16 @@
 
 A simple programming language I made for fun using Python. Features variables, loops, conditionals, functions, etc
 
+## How it Works
+
+The program has 3 main stages:
+
+**1. The Lexer:** This converts the input text to a list of tokens, eg,
+```[FUNCTION:print, OPEN_PAREN, STRING:hello world!, CLOSE_PAREN]```
+**2. The Parser:** The parser converts the list of tokens into nodes in an Abstract Syntax Tree (AST). For the above, it would look something like:
+```[FunctionCallNode("print", StringNode("Hello World!"))]```
+**3. The Evaluator:** The evaluator then goes through this AST and runs each of the Nodes.
+
 ## Docs and Example Scripts
 
 For language docs check out [docs/docs.md](https://github.com/Cod3rQwerty/CustomLang/blob/main/docs/docs.md)
