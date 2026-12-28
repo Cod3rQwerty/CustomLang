@@ -14,6 +14,10 @@ The program has 3 main stages:
 
 **3. The Evaluator:** The evaluator then goes through this AST and runs each of the Nodes.
 
+## Screenshot
+
+<img width="696" height="441" alt="image" src="https://github.com/user-attachments/assets/11ddebc8-c651-4d9e-9361-bbbe0742482c" />
+
 ## Docs and Example Scripts
 
 For language docs check out [docs/docs.md](https://github.com/Cod3rQwerty/CustomLang/blob/main/docs/docs.md)
